@@ -40,6 +40,12 @@ const Core = ((D, R) => {
     if (old >= 0) return { sticks, n, again, ...rise(S, old) }; S.cells[cell] = { u, g, cd: 1, m: 0 }; return { sticks, n, again, cell, ...S.cells[cell] };
   }
   function sell(S, i) { const c = S.cells[i], n = c && D.sell[c.g] * (c.g === 3 ? lv(c) : 1); if (!n) return { err: 'none' }; S.cells[i] = null; S.coin += n; return { coin: n }; }
+  // 칸이 꽉 찼을 때 자리를 내줄 가장 약한 병사. 목표 재료와 군관은 남긴다
+  function weakest(S) { const no = S.goal.length ? kept(S) : new Set(); let b = -1, v = 1e9; S.cells.forEach((c, i) => { if (!c || c.g > 1 || no.has(i)) return; const p = D.grades[c.g].power * (1 + aid(S, i)); if (p < v) { v = p; b = i; } }); return b; }
+  // 약한 병사를 팔고 그 자리에 뽑는다. net은 실제로 드는 엽전
+  function net(S) { if (S.cells.some(c => !c)) return cost(S); const i = weakest(S); return i < 0 ? -1 : cost(S) - D.sell[S.cells[i].g]; }
+  function trade(S) { if (S.cells.some(c => !c)) return draw(S); const n = net(S); if (n < 0) return { err: 'full' }; if (S.coin < n) return { err: 'coin' }; sell(S, weakest(S)); return draw(S); }
+  const king = S => S.foes.find(f => D.foes[f.k].boss && !f.call); // 라운드를 따라온 우두머리
   const partner = (S, i) => S.cells.findIndex((c, j) => j !== i && same(c, S.cells[i]));
   // 졸병과 정예는 윗등급 무작위. 군관 둘은 다른 군관 하나로 바뀐다(장수는 조합표로만 나오므로).
   function merge(S, from, to) {
@@ -106,7 +112,7 @@ const Core = ((D, R) => {
     for (const [k, n, f] of set) for (let i = 0; i < n; i++) { const boss = k === 'BOSS'; S.queue.push({ t: boss ? 0.2 : t += span / set.reduce((a, x) => a + x[1], 0), k: boss ? D.bosses[S.round / 10 - 1] : k, f }); }
     S.ev.push({ e: 'round', n: S.round, f: trait(S.round), boss: set[0][0] === 'BOSS' ? D.bosses[S.round / 10 - 1] : null });
   }
-  function spawn(S, k, f) { const d = D.foes[k], hp = d.hp * tough(S) * (f ? D.traits[f].hp : 1) * D.hpAt[S.round - 1] * (d.boss ? D.bossHp[S.round / 10 - 1] : 1); S.foes.push({ id: S.nid++, k, f, s: 0, s0: 0, off: d.boss ? 30 : (rnd(S) - .5) * 44, hp, max: hp, stun: 0, calm: 0, held: 0, slow: 0, soft: 0, curse: 0 }); }
+  function spawn(S, k, f) { const d = D.foes[k], hp = d.hp * tough(S) * (f ? D.traits[f].hp : 1) * D.hpAt[S.round - 1] * (d.boss ? D.bossHp[S.round / 10 - 1] * (S.round === D.rounds ? D.modes[S.d || 0].last || 1 : 1) : 1); S.foes.push({ id: S.nid++, k, f, s: 0, s0: 0, off: d.boss ? 30 : (rnd(S) - .5) * 44, hp, max: hp, stun: 0, calm: 0, held: 0, slow: 0, soft: 0, curse: 0 }); }
   const three = S => { const l = KINDS.slice(); return [0, 0, 0].map(() => l.splice(Math.floor(rnd(S) * l.length), 1)[0]); };
   function prize(S, n, k = null) { if (S.pick) S.more += n; else { S.pick = three(S); S.more += n - 1; } S.ev.push({ e: 'prize', k }); }
   const taken = S => { S.pick = null; if (S.more > 0) { S.more--; S.pick = three(S); } }; // 남은 보상이 있으면 이어서 고른다
@@ -242,6 +248,6 @@ const Core = ((D, R) => {
     return { d: S.d || 0, s: (S.d || 0) * 100000000 + S.round * 1000000 + w * 500000 + (S.back ? 0 : 250000) + (w ? t : Math.min(99999, S.kills)), r: S.round, w, t, k: S.kills, b: S.back ? 1 : 0, h };
   }
   function restore(text) { try { const o = JSON.parse(text); if (o && o.v === 12 && o.phase === 'play' && o.cells.length === N && o.cells.every(c => !c || info(c))) { o.yn ??= 0; o.yf ??= 0; o.d ??= 1; if (!o.av) { o.av = 1; o.auto = true; } return o; } } catch {} return null; }
-  return { N, create, trait, lv, own, draw, move, sell, yut, yutCost, merge, mergeNext, pair, partner, find, ready, craft, info, restore, step, pile, pos, center, reach, gift, giftIn, revive, record, odds, upCost, upgrade, callIn, callInfo, call, claim, cost, gods, room, has, cast, aid, aidAt, kept, robs, usedBy, aim, progress, NEAR };
+  return { N, create, trait, lv, own, draw, trade, net, king, move, sell, yut, yutCost, merge, mergeNext, pair, partner, find, ready, craft, info, restore, step, pile, pos, center, reach, gift, giftIn, revive, record, odds, upCost, upgrade, callIn, callInfo, call, claim, cost, gods, room, has, cast, aid, aidAt, kept, robs, usedBy, aim, progress, NEAR };
 })(typeof DATA !== 'undefined' ? DATA : require('./data.js'), typeof SHEET !== 'undefined' ? SHEET : require('./sheet.js'));
 if (typeof module !== 'undefined') module.exports = Core;

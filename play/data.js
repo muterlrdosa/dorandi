@@ -78,7 +78,8 @@ const DATA = {
     heal: { name: '상처가 아무는 무리', heal: 0.02, hp: 0.9, color: '#6fe08a' }, firm: { name: '겁 없는 무리', firm: 1, hp: 0.92, color: '#d08bff' },
   },
   // 시험값: 난이도. 쉬움과 보통은 처음부터, 어려움은 보통을, 지옥은 어려움을 이기면 열린다. hp는 요괴 체력 배율, map은 풍경
-  modes: [{ name: '쉬움', hp: 1.1, map: 'ground' }, { name: '보통', hp: 1.4, map: 'ground_dusk' }, { name: '어려움', hp: 1.72, map: 'ground_snow' }, { name: '지옥', hp: 1.98, map: 'ground_blood' }],
+  // last는 마지막 우두머리의 체력에만 곱한다
+  modes: [{ name: '쉬움', hp: 1.1, last: 0.58, map: 'ground' }, { name: '보통', hp: 1.4, map: 'ground_dusk' }, { name: '어려움', hp: 1.72, map: 'ground_snow' }, { name: '지옥', hp: 1.98, map: 'ground_blood' }],
   // 같은 장수를 또 만들면 새로 서지 않고 한 단계 오른다. power는 한 단계마다 더해지는 공격력, aura는 곁의 병사를 돕는 힘. 신장은 재료 장수가 쌓은 단계를 이어받는다
   star: { max: 5, power: 0.6, aura: 0.2, god: 0.15 },
   bosses: ['san', 'gang', 'san', 'gang'],

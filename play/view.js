@@ -2,7 +2,7 @@
 {
   const D = DATA, C = Core, $ = id => document.getElementById(id), W = 1080, H = 1700, LOW = 1665, ROAD = [455, 1665], KEY = 'dosung-test-12', FONT = '"Jua", "Apple SD Gothic Neo", sans-serif', YARD = SHEET.yard;
   const cv = $('cv'), g = cv.getContext('2d'), pics = {}, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, small = new Map();
-  let S, sel = -1, drag = null, k = 1, ox = 0, oy = 0, dpr = 1, clock = 0, last = 0, fx = [], flash = 0, toastEnd = 0, paused = true, speed = 1, acc = 0, shake = 0, ending = 0, savedAt = 0, todo = [], lid = 0, sure = null, toss = null;
+  let S, sel = -1, drag = null, k = 1, ox = 0, oy = 0, dpr = 1, clock = 0, last = 0, fx = [], flash = 0, toastEnd = 0, paused = true, speed = 1, acc = 0, shake = 0, ending = 0, savedAt = 0, todo = [], lid = 0, sure = null, toss = null, robbed = '';
   // SIZE는 원본 512 칸 하나를 화면에 몇 단위로 그릴지다
   const act = [], born = [], SIZE = { dok: 145, bul: 132, mul: 150, won: 152, duo: 196, san: 325, gang: 350, jang: 342, gumi: 334, imu: 350 }, MAN = [178, 184, 192, 218, 242]; // 병사는 한 칸 안에, 장수는 머리만 윗칸에 걸치는 크기
   const cw = YARD[2] / D.cols, ch = YARD[3] / D.rows, cell = i => [YARD[0] + i % D.cols * cw, YARD[1] + (i / D.cols | 0) * ch];
@@ -105,7 +105,7 @@
     // 제 짝 장수 곁에 선 병사의 화살표, 신장의 기술 게이지와 말풍선
     const mine = S.goal.length ? C.kept(S) : new Set();
     for (const [c, i, x, y] of show) {
-      if (c.g < 3) { if (mine.has(i)) { bar(x - 34, y - 2, 68, 34, '#d8391f'); g.textAlign = 'center'; g.font = `400 ${Math.round(27 * z)}px ${FONT}`; g.fillStyle = '#fff'; g.fillText('재료', x * z, (y + 25) * z); } if (C.NEAR[i].some(j => S.cells[j] && S.cells[j].g > 2 && D.heroes[S.cells[j].u].aid === c.u)) g.drawImage(pics.buff, (x + 32) * z, (y - 32 - (calm ? 0 : Math.sin(clock * 4 + i) * 3)) * z, 34 * z, 34 * z); continue; }
+      if (c.g < 3) { if (mine.has(i)) { bar(x - 44, y - 6, 88, 44, '#d8391f'); g.textAlign = 'center'; g.font = `400 ${Math.round(36 * z)}px ${FONT}`; g.fillStyle = '#fff'; g.fillText('재료', x * z, (y + 29) * z); } if (C.NEAR[i].some(j => S.cells[j] && S.cells[j].g > 2 && D.heroes[S.cells[j].u].aid === c.u)) g.drawImage(pics.buff, (x + 32) * z, (y - 32 - (calm ? 0 : Math.sin(clock * 4 + i) * 3)) * z, 34 * z, 34 * z); continue; }
       if (c.g !== 4) continue; const top = godTop(c, y), v = c.m / D.cool;
       if (v < 1) { bar(x - 46, top - 20, 92, 15, '#221a2c'); if (v > .08) bar(x - 43, top - 17, 86 * v, 9, '#ffd52e'); }
       else { const w = 100 + (calm ? 0 : Math.sin(clock * 6) * 7); g.drawImage(pics.bubble, (x - w / 2) * z, (top - w + 8) * z, w * z, w * z); }
@@ -125,15 +125,15 @@
   }
   function calls(n, late) { const t = late ? '끝' : S.pick ? '보상' : n < 0 ? '싸움 중' : n ? n + '라운드 뒤' : '두목'; if (memo.call !== t) { memo.call = t; $('call').firstChild.textContent = t; $('call').classList.toggle('off', late || n !== 0 && !S.pick); $('call').classList.toggle('go', !late && !n || !!S.pick); } }
   function words() {
-    html('coin', Math.floor(S.coin).toLocaleString()); const tn = S.round ? C.trait(S.round) : null, end = S.round >= D.rounds, sec = Math.ceil(S.rt); html('round', end ? `<b>${sec}초</b><small>${D.foes[D.bosses.at(-1)].name} 잡기</small>` : `${Math.max(1, S.round)}/${D.rounds}<small>${tn ? `<em style="background:${D.traits[tn].color}"></em>` : ''}다음 ${sec}초</small>`); if (memo.end !== end + (sec <= 10)) { memo.end = end + (sec <= 10); $('round').classList.toggle('last', end); $('round').classList.toggle('hurry', end && sec <= 10); } html('fast', speed + '배');
-    const heap = C.pile(S); if (memo.heap !== heap) { memo.heap = heap; const v = heap / D.limit, el = $('pile').children; el[0].style.clipPath = `inset(0 ${100 - (32.4 + 61.6 * Math.min(1, v))}% 0 0)`; el[0].style.backgroundColor = v < .5 ? '#3fae4a' : v < .8 ? '#f08a1c' : '#e0281e'; el[1].textContent = `요괴 ${heap}/${D.limit}`; }
+    html('coin', Math.floor(S.coin).toLocaleString()); const tn = S.round ? C.trait(S.round) : null, end = S.round >= D.rounds, sec = Math.ceil(S.rt); html('round', end ? `<b>${sec}초</b><small>${D.foes[D.bosses.at(-1)].name} 잡기</small>` : `${Math.max(1, S.round)}/${D.rounds}<small>${tn ? `<em style="background:${D.traits[tn].color}"></em>` : ''}다음 ${sec}초</small>`); const ks = end ? C.king(S) : null; html('king', end && S.phase === 'play' ? `<i style="width:${Math.max(0, ks ? ks.hp / ks.max * 100 : 100).toFixed(1)}%"></i><span>${D.foes[D.bosses.at(-1)].name} ${Math.ceil(ks ? ks.hp / ks.max * 100 : 100)}%</span>` : ''); if (memo.end !== end + (sec <= 10)) { memo.end = end + (sec <= 10); $('round').classList.toggle('last', end); $('round').classList.toggle('hurry', end && sec <= 10); } html('fast', speed + '배');
+    const heap = C.pile(S); if (memo.heap !== heap) { memo.heap = heap; const v = heap / D.limit, el = $('pile').children; el[0].style.clipPath = `inset(0 ${100 - (32.4 + 61.6 * Math.min(1, v))}% 0 0)`; el[0].style.backgroundColor = v < .5 ? '#3fae4a' : v < .8 ? '#f08a1c' : '#e0281e'; el[1].textContent = `요괴 ${Math.min(heap, D.limit)}/${D.limit}`; }
     const c = S.cells[sel], n = S.cells.filter(Boolean).length;
     if (sure !== c) sure = null; html('info', c ? (c.g < 3 && C.partner(S, sel) >= 0 ? '<button class="sell mix">합치기<small>이 병사끼리</small></button>' : '') + (D.sell[c.g] ? `<button class="sell${sure ? ' sure' : ''}">${sure ? '정말 팔기' : '팔기'}<small>엽전 +${D.sell[c.g] * (c.g === 3 ? C.lv(c) : 1)}</small></button>` : '') + tell(c) : ''); if (memo.tip !== !!c) { memo.tip = !!c; $('info').classList.toggle('on', !!c); }
     html('count', `${n}/${C.N}`);
     const wait = C.giftIn(S); html('gift', wait ? `<span>엽전 +${D.ad.coin}</span><small>${wait}라운드 뒤</small>` : `<span>엽전 +${D.ad.coin}</span><small>광고 보기</small>`); off('gift', wait > 0);
     const can = D.ups.some((u, i) => { const c = C.upCost(S, i); return c && (S.free > 0 || S.coin >= c); }); if (memo.can !== can) { memo.can = can; $('up').classList.toggle('can', can); } ups();
     calls(C.callIn(S), S.round > D.call.to);
-    html('cost', C.cost(S)); off('draw', S.coin < C.cost(S) || n === C.N); off('merge', !C.pair(S)); soon(); const yc = C.yutCost(S); html('yc', yc ? '엽전 ' + yc : '한 번 더'); off('yut', S.coin < yc || n === C.N); if (memo.yf !== !yc) { memo.yf = !yc; $('yut').classList.toggle('free', !yc); }
+    const pay = C.net(S), full = n === C.N; html('dn', full ? '팔고 뽑기' : '병사 뽑기'); html('cost', pay < 0 ? '' : pay); off('draw', pay < 0 || S.coin < pay); off('merge', !C.pair(S)); soon(); const yc = C.yutCost(S); html('yc', yc ? '엽전 ' + yc : '한 번 더'); off('yut', S.coin < yc || n === C.N); if (memo.yf !== !yc) { memo.yf = !yc; $('yut').classList.toggle('free', !yc); }
   }
   // 고른 사람 설명: 무엇을 하는지, 곁의 도움, 어디에 재료로 쓰이는지
   function tell(c) {
@@ -145,9 +145,9 @@
   // 곧 만들 장수 넷: 다 모인 것, 목표로 정한 신장, 그 재료가 되는 장수, 재료가 많이 모인 순서. 다 모인 카드를 누르면 바로 만든다
   const wanted = () => new Set(S.goal.filter(h => C.room(S, h)).flatMap(h => D.heroes[h].need).filter(([u, g]) => g === 3 && !C.has(S, u)).map(n => n[0]));
   function soon() {
-    const want = wanted(), l = Object.keys(D.heroes).filter(h => C.room(S, h)).map((h, i) => ({ h, i, n: C.find(S, D.heroes[h].need).filter(q => q >= 0).length, w: S.goal.includes(h) ? 2 : want.has(h) ? 1 : 0 })).sort((a, b) => (b.n === 3) - (a.n === 3) || b.w - a.w || C.has(S, a.h) - C.has(S, b.h) || b.n - a.n || a.i - b.i).slice(0, 4), key = l.map(x => x.h + x.n + x.w + C.has(S, x.h)).join();
+    const want = wanted(), l = Object.keys(D.heroes).filter(h => C.room(S, h)).map((h, i) => ({ h, i, n: C.find(S, D.heroes[h].need).filter(q => q >= 0).length, w: S.goal.includes(h) ? 2 : want.has(h) ? 1 : 0 })).sort((a, b) => (b.w === 2) - (a.w === 2) || (b.n === 3) - (a.n === 3) || b.w - a.w || C.has(S, a.h) - C.has(S, b.h) || b.n - a.n || a.i - b.i).slice(0, 4), key = robbed + l.map(x => x.h + x.n + x.w + C.has(S, x.h)).join();
     if (memo.soon === key) return; memo.soon = key;
-    $('soon').innerHTML = l.map(x => `<button data-s="${x.h}" class="${x.n === 3 ? 'ok' : ''}${x.w === 2 ? ' aim' : ''}"><canvas></canvas><span class="nm">${x.n === 3 ? C.has(S, x.h) ? '올리기' : '만들기' : D.heroes[x.h].name}</span><b>${x.n}/3</b></button>`).join('');
+    $('soon').innerHTML = l.map(x => `<button data-s="${x.h}" class="${x.n === 3 ? 'ok' : ''}${x.w === 2 ? ' aim' : ''}"><canvas></canvas><span class="nm">${x.n === 3 ? robbed === x.h ? '한 번 더' : C.has(S, x.h) ? '올리기' : '만들기' : D.heroes[x.h].name}</span><b>${x.n}/3</b></button>`).join('');
     [...$('soon').children].forEach((b, i) => portrait(b.firstChild, { u: l[i].h, g: D.heroes[l[i].h].grade }));
   }
   // 큰 창: 조합표와 미션은 위쪽 탭으로 오가고, 순위표도 같은 창을 쓴다
@@ -158,7 +158,7 @@
     const n = C.gods(S), row = h => { const o = D.heroes[h], at = C.find(S, o.need), have = at.filter(i => i >= 0).length, ok = C.room(S, h), god = o.grade === 4;
       return `<article id="r-${h}"${ok ? '' : ' class="shut"'}><span class="who"><canvas data-u="${h}" data-g="${o.grade}"></canvas><b>${o.name}</b>${ok ? `<button class="aim" data-aim="${h}" aria-pressed="${S.goal.includes(h)}">목표</button>` : ''}</span>${!ok ? `<span class="cnt">${god ? C.has(S, h) ? '세움' : '자리 없음' : '끝까지 올림'}</span>` : have === 3 ? `<button class="make" data-h="${h}">${C.has(S, h) ? '올리기' : '만들기'}</button>` : `<span class="cnt">${have}/3</span>`}<p>${o.skill}. ${o.text} 곁의 ${josa(D.units[o.aid].name, '이', '가')} 가장 세집니다.</p><div class="mats">${o.need.map(([u, gr], i) => `<span class="mat${at[i] >= 0 ? ' ok' : ''}"><canvas data-u="${u}" data-g="${gr}"></canvas><span>${D.grades[gr].name}<br>${C.info({ u }).name}</span></span>`).join('')}</div></article>`; };
     const part = gr => Object.keys(D.heroes).filter(h => D.heroes[h].grade === gr).map(row).join('');
-    $('list').innerHTML = `<p class="goal">${S.goal.length ? `목표: <b>${S.goal.map(h => D.heroes[h].name).join(', ')}</b>. 이 재료는 저절로 합쳐지지 않고, 병사를 합치면 모자란 재료가 잘 나옵니다.` : '만들고 싶은 장수의 <b>목표</b>를 누르세요. 재료를 지켜 주고, 병사를 합치면 그 재료가 잘 나옵니다. 둘까지 정합니다.'}</p><h3>장수 <small>또 만들면 그 장수가 세집니다</small></h3>${part(3)}<h3>신장 <small>한 판에 둘까지, 지금 ${n}명</small></h3>${part(4)}`; for (const c of $('list').querySelectorAll('canvas')) portrait(c, { u: c.dataset.u, g: +c.dataset.g });
+    $('list').innerHTML = `<p class="goal">${S.goal.length ? `목표: <b>${S.goal.map(h => D.heroes[h].name).join(', ')}</b>. 이 재료는 저절로 합쳐지지 않고, 병사를 합치면 모자란 재료가 잘 나옵니다.` : '만들고 싶은 장수의 <b>목표</b>를 누르세요. 재료를 지켜 주고, 병사를 합치면 그 재료가 잘 나옵니다. 둘까지 정합니다.'}</p><p class="rank5">${D.grades.map((q, i) => `<b style="background:${q.color}">${q.name}</b>`).join('<i>›</i>')}<br>같은 병사 둘을 합치면 한 등급 오릅니다. 장수와 신장은 아래 재료 셋으로 만듭니다.</p><h3>장수 <small>또 만들면 그 장수가 세집니다</small></h3>${part(3)}<h3>신장 <small>한 판에 둘까지, 지금 ${n}명</small></h3>${part(4)}`; for (const c of $('list').querySelectorAll('canvas')) portrait(c, { u: c.dataset.u, g: +c.dataset.g });
   }
   // 미션. 숨은 미션은 한 번이라도 깨면 다음 판부터 내용이 보인다
   const pay = m => [m.coin && '엽전 ' + m.coin, m.free && `강화 ${m.free}회`, m.pick && '군관 1명'].filter(Boolean).join(', '), known = m => !m.hint || S.done[m.id] || Book.has(m.id);
@@ -207,7 +207,7 @@
   $('list').onsubmit = async e => { e.preventDefault(); const v = $('nick').value.trim(); if (!Rank.okName(v)) return toast('이름은 한글, 영문, 숫자로 8자까지 쓸 수 있습니다.', 2200); $('nick').blur(); try { await Rank.rename(v); toast('이름을 바꿨습니다.'); } catch { toast('이름은 바꿨지만 순위표에는 아직 올리지 못했습니다.', 2200); } if ($('nick')) ranks(); };
   const shine = r => { if (r.g > 2) { Book.add(r.u); delete born[r.cell]; } Sound.play(r.g ? 'up' + r.g : 'draw'); if (r.g) fx.push({ k: 'up', cell: r.cell, g: r.g, t: 0, d: [0, .45, .7, 1, 1.3][r.g] }); if (r.g >= 2 && !calm) flash = r.g > 2 ? 1.4 : .8; if (r.g > 2) toast(`${title(r)}!`, 1800); if (r.g === 4 && !S.godAuto) later(2.3, () => toast('번개가 뜨면 신장을 눌러 기술을 쓰세요.', 2600)); };
 
-  $('draw').onclick = () => { const r = C.draw(S); if (r.err) return toast(r.err === 'coin' ? '엽전이 모자랍니다.' : '칸이 꽉 찼습니다. 병사를 합치세요.'); shine(r); save(); };
+  $('draw').onclick = () => { const r = C.trade(S); if (r.err) return toast(r.err === 'coin' ? '엽전이 모자랍니다.' : '팔 만한 약한 병사가 없습니다. 병사를 합치세요.'); shine(r); save(); };
   // 광고는 무엇을 받는지 먼저 알리고, 보겠다고 눌렀을 때만 튼다
   async function watch(give) { toast('광고를 불러오는 중입니다.', 13000); Sound.hush(true); const ok = await Ads.reward(); Sound.hush(false); if (ok === undefined) return; if (ok) give(); else toast(ok === null ? '지금은 광고를 불러올 수 없습니다.' : '광고를 끝까지 봐야 받을 수 있습니다.', 2000); return ok; }
   $('gift').onclick = () => { const w = C.giftIn(S); if (w) return toast(`${w}라운드 뒤에 다시 받을 수 있습니다.`); card(`<h2>엽전 ${D.ad.coin} 받기</h2><p>광고를 끝까지 보면 엽전 <b>${D.ad.coin}</b>을 받습니다. 게임은 멈춰 있습니다.</p><button data-a="gift">광고 보기</button><button data-a="go">그냥 하기</button>`); };
@@ -218,10 +218,10 @@
   $('yut').onclick = () => {
     if (toss && clock < toss.t + 1.1) return; const r = C.yut(S); if (r.err) { Sound.play('no'); return toast(r.err === 'coin' ? '엽전이 모자랍니다.' : '빈칸이 없습니다.'); }
     toss = { t: clock, r, me: S.cells[r.cell], spin: r.sticks.map((_, i) => 2 + (i * 7 + S.yn) % 3) }; Sound.play('toss'); save();
-    later(.95, () => { shine(r); toast(`${D.yut.name[r.n]}! ${title(r)}${r.again ? ', 한 번 더!' : ''}`, 1700); });
+    later(.95, () => { if (S.phase !== 'play') return; shine(r); toast(`${D.yut.name[r.n]}! ${title(r)}${r.again ? ', 한 번 더!' : ''}`, 1700); });
   };
   // 3배속은 광고를 보면 그 판이 끝날 때까지 열린다
-  $('fast').onclick = () => { if (speed === 2 && !S.fast) { speed = 1; return card('<h2>3배속 열기</h2><p>광고를 끝까지 보면 <b>이번 판이 끝날 때까지</b> 3배속을 쓸 수 있습니다. 2배속까지는 그냥 쓸 수 있습니다.</p><button data-a="fast">광고 보기</button><button data-a="go">그냥 하기</button>'); } speed = speed % 3 + 1; };
+  $('fast').onclick = () => { if (speed === 2 && !S.fast) return card('<h2>3배속 열기</h2><p>광고를 끝까지 보면 <b>이번 판이 끝날 때까지</b> 3배속을 쓸 수 있습니다. 2배속까지는 그냥 쓸 수 있습니다.</p><button data-a="fast">광고 보기</button><button data-a="go">2배속으로 계속</button><button data-a="slow">1배속으로 하기</button>'); speed = speed % 3 + 1; };
   $('pause').onclick = () => { if (S.phase === 'play') card(`<h2>잠시 멈춤</h2>${HOW}<label class="opt"><input type="checkbox" id="gauto"${S.godAuto ? ' checked' : ''}>신장 기술 자동으로 쓰기</label><label class="opt"><input type="checkbox" id="mauto"${S.auto ? ' checked' : ''}>같은 병사 자동으로 합치기</label><label class="opt"><input type="checkbox" id="snd"${Sound.on ? ' checked' : ''}>소리</label><button data-a="go">계속하기</button><div class="subs"><button data-a="rank">순위표</button><button data-a="set">설정</button><button data-a="home">그만하기</button></div>`); };
   const HOW = `<p>병사를 뽑고 합쳐 <b>장수</b>를 만듭니다. 같은 장수를 또 만들면 그 장수가 세집니다.</p><p>장수 <b>곁의 병사</b>는 훨씬 세지니 끌어서 자리를 잡으세요.</p><p><b>신장</b>은 한 판에 둘까지입니다. 번개가 뜨면 눌러 기술을 씁니다.</p><p>요괴가 <b>${D.limit}마리</b> 쌓이면 집니다. ${D.rounds}라운드에 나오는 <b>${D.foes[D.bosses.at(-1)].name}</b>를 ${D.lastTime}초 안에 잡으면 이깁니다.</p>`;
   $('card').onchange = e => { if (e.target.id === 'gauto') { S.godAuto = e.target.checked; save(); } if (e.target.id === 'mauto') { S.auto = e.target.checked; save(); } if (e.target.id === 'snd') Sound.set(e.target.checked); };
@@ -232,10 +232,11 @@
     try { if (!await Ads.review(S.round)) await Ads.between(); } finally { Sound.hush(false); going = false; } return true;
   }
   function result(win) {
+    $('bottom').inert = false;
     Ads.prep(); after = true;
     let save1 = false; if (Account.app && !Account.me?.google) try { save1 = !localStorage.getItem('dosung-ask'); localStorage.setItem('dosung-ask', '1'); } catch {} // 로그인은 첫 판이 끝났을 때 한 번만 권한다
     const team = Object.keys(D.heroes).filter(h => S.cells.some(c => c && c.u === h)), top = Rank.done(C.record(S)), next = win && Book.win(S.d) && S.d > 0 ? D.modes[S.d + 1] : null, time = S.why === 'time', boss = D.foes[D.bosses.at(-1)].name;
-    card(`<h2>${D.modes[S.d].name}: ${win ? '도성을 지켰습니다' : `${S.round}라운드에서 졌습니다`}</h2><p>${win ? `${josa(boss, '을', '를')} 잡고 ${Math.ceil(S.rt)}초를 남겼습니다.` : time ? `${josa(boss, '을', '를')} ${D.lastTime}초 안에 잡지 못했습니다.` : `요괴가 ${D.limit}마리 쌓였습니다.`}${top ? ' <b>내 최고 기록!</b>' : ''}</p>${win ? '' : `<p class="tip">${advice(time)}</p>`}${team.length ? `<div class="who3">${team.map(h => `<canvas data-u="${h}" data-g="${D.heroes[h].grade}"></canvas>`).join('')}</div>` : ''}${next ? `<p><b>${next.name}</b> 난이도가 열렸습니다!</p><button data-d="${S.d + 1}">${next.name} 하기</button>` : ''}${!win && !S.back ? `<button data-a="back">광고 보고 이어 하기</button><p class="num">${time ? `${D.ad.time}초를 더 받습니다.` : `요괴를 ${D.ad.clear * 100}% 몰아냅니다.`} 한 판에 한 번입니다.</p>` : ''}${save1 ? '<button class="gg" data-a="google">구글로 로그인해서 기록 저장하기</button>' : ''}<button data-a="new">다시 하기</button><div class="subs"><button data-a="rank">순위표</button><button data-a="home">시작 화면으로</button></div>`);
+    card(`<h2>${D.modes[S.d].name}: ${win ? '도성을 지켰습니다' : `${S.round}라운드에서 졌습니다`}</h2><p>${win ? `${josa(boss, '을', '를')} 잡고 ${Math.ceil(S.rt)}초를 남겼습니다.` : time ? `${josa(boss, '을', '를')} ${D.lastTime}초 안에 잡지 못했습니다. 체력이 ${Math.ceil((C.king(S)?.hp || 0) / (C.king(S)?.max || 1) * 100)}% 남았습니다.` : `요괴가 ${D.limit}마리 쌓였습니다.`}${top ? ' <b>내 최고 기록!</b>' : ''}</p>${win ? '' : `<p class="tip">${advice(time)}</p>`}${team.length ? `<div class="who3">${team.map(h => `<canvas data-u="${h}" data-g="${D.heroes[h].grade}"></canvas>`).join('')}</div>` : ''}${next ? `<p><b>${next.name}</b> 난이도가 열렸습니다!</p><button data-d="${S.d + 1}">${next.name} 하기</button>` : ''}${!win && !S.back ? `<button data-a="back">광고 보고 이어 하기</button><p class="num">${time ? `${D.ad.time}초를 더 받습니다.` : `요괴를 ${D.ad.clear * 100}% 몰아냅니다.`} 한 판에 한 번입니다.</p>` : ''}${save1 ? '<button class="gg" data-a="google">구글로 로그인해서 기록 저장하기</button>' : ''}<button data-a="new">다시 하기</button><div class="subs"><button data-a="rank">순위표</button><button data-a="home">시작 화면으로</button></div>`);
     for (const c of $('card').querySelectorAll('.who3 canvas')) portrait(c, { u: c.dataset.u, g: +c.dataset.g });
   }
   // 이번 판에서 가장 모자랐던 것 한 가지
@@ -248,7 +249,7 @@
     if (C.gods(S) < 2) return '신장은 한 판에 둘까지 세울 수 있습니다. 조합표에서 목표로 정해 두면 재료가 표시됩니다.';
     return time ? '착호갑사와 양만춘은 우두머리에게 특히 강합니다.' : '두목을 부르면 군관이나 엽전을 받아 빨리 세질 수 있습니다.';
   }
-  function fresh(d = S.d) { const { auto, godAuto } = S; S = C.create((Math.random() * 1e9) | 0, d); S.auto = auto; S.godAuto = godAuto; speed = Math.min(2, speed); mode(''); sel = -1; toss = null; fx = []; todo = []; blow.clear(); ending = 0; act.length = 0; born.length = 0; save(); }
+  function fresh(d = S.d) { const { auto, godAuto } = S; S = C.create((Math.random() * 1e9) | 0, d); S.auto = auto; S.godAuto = godAuto; speed = Math.min(2, speed); mode(''); sel = -1; toss = null; robbed = ''; $('toast').textContent = ''; $('toast').classList.remove('on'); fx = []; todo = []; blow.clear(); ending = 0; act.length = 0; born.length = 0; save(); }
   let dropAt = -1e9; const fromStart = () => $('start').classList.contains('on');
   $('veil').onclick = async e => {
     const m = e.target.closest('[data-d]'); if (m) { if (fromStart() && old() && dropAt < performance.now() - 4000) { dropAt = performance.now(); return toast('하던 판이 사라집니다. 한 번 더 누르면 새로 시작합니다.', 3400); } if (!await online()) return; if (!await leave()) return; return begin(+m.dataset.d); } const b = e.target.closest('[data-a]'); if (!b) return;
@@ -259,11 +260,12 @@
     if (b.dataset.a === 'fast') { await watch(() => { S.fast = 1; speed = 3; toast('3배속을 열었습니다!', 1600); }); save(); }
     if (b.dataset.a === 'gift') { await watch(() => { C.gift(S); toast(`엽전 ${D.ad.coin}을 받았습니다!`, 1600); }); save(); }
     if (b.dataset.a === 'back') { const ok = await watch(() => { C.revive(S); ending = 0; flash = 1; after = false; toast('요괴를 몰아냈습니다!', 1800); }); if (!ok) return; save(); }
+    if (b.dataset.a === 'slow') speed = 1;
     if (b.dataset.a === 'home') { save(); if (!await leave()) return; return home(); }
     if (b.dataset.a === 'new') { if (!await online()) return; if (!await leave()) return; fresh(); } $('veil').classList.remove('on'); paused = false;
   };
   // 목표로 모으던 재료를 쓰게 되면 한 번 더 눌러야 만든다
-  let robbed = '', robAt = 0; function rob(h) { if (!C.ready(S).includes(h)) return false; const l = C.robs(S, h); if (!l.length || (robbed === h && performance.now() - robAt < 4000)) return false; robbed = h; robAt = performance.now(); const who = title(S.cells[l[0]]) + (l.length > 1 ? ` 등 ${l.length}명` : ''); toast(`목표 재료인 ${josa(who, '을', '를')} 씁니다. 한 번 더 누르면 만듭니다.`, 3600); return true; }
+  addEventListener('pointerdown', e => { const b = e.target.closest?.('[data-s],[data-h]'); if (robbed && (b?.dataset.s || b?.dataset.h) !== robbed) robbed = ''; }, true); function rob(h) { if (!C.ready(S).includes(h)) return false; const l = C.robs(S, h); if (!l.length || robbed === h) { robbed = ''; return false; } robbed = h; const who = title(S.cells[l[0]]) + (l.length > 1 ? ` 등 ${l.length}명` : ''); toast(`목표 재료인 ${josa(who, '을', '를')} 씁니다. 한 번 더 누르면 만듭니다.`, 3600); return true; }
   $('soon').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; if (rob(b.dataset.s)) return; const r = C.craft(S, b.dataset.s); if (!r.err) { sel = -1; shine(r); return save(); } $('book').onclick(); $('r-' + b.dataset.s).scrollIntoView({ block: 'start' }); };
   $('book').onclick = () => open('book');
   $('shut').onclick = () => { $('sheet').classList.remove('on'); if ($('paper').dataset.t === 'set' && $('veil').classList.contains('on')) { if (fromStart()) pickMode(); else if (S.phase === 'play') $('pause').onclick(); } };
@@ -316,7 +318,7 @@
       else if (e.e === 'prize') { if (S.pick) prize(); if (e.k) toast(`${josa(D.foes[e.k].name, '을', '를')} 잡았습니다!`, 1800); flash = 1; save(); }
       else if (e.e === 'purse') { toast(`${josa(D.foes[e.k].name, '을', '를')} 잡았습니다! 엽전 ${e.coin}`, 1800); save(); }
       else if (e.e === 'mission') { const m = D.missions.find(m => m.id === e.id); if (m.hint) Book.find(m.id); cheer.push(m); if (cheer.length === 1) hail(); if (!calm) flash = Math.max(flash, m.hint ? 1.2 : .5); save(); }
-      else if (e.e === 'round') { if (e.f) toast(`${e.n}라운드, ${D.traits[e.f].name}`, 1700); if (e.boss) { if (e.n === D.rounds) toast(`마지막 우두머리 ${D.foes[e.boss].name}! ${D.lastTime}초 안에 잡으면 이깁니다`, 4500, true); else toast(`${e.n}라운드, 우두머리 ${D.foes[e.boss].name}!`, 2200); shake = 6; } savedAt = -9; }
+      else if (e.e === 'round') { if (e.n === D.rounds - 1) toast(`곧 ${josa(D.foes[D.bosses.at(-1)].name, '이', '가')} 옵니다. 신장 기술을 아껴 두세요`, 4000, true); else if (e.f) toast(`${e.n}라운드, ${D.traits[e.f].name}`, 1700); if (e.boss) { if (e.n === D.rounds) toast(`마지막 우두머리 ${D.foes[e.boss].name}! ${D.lastTime}초 안에 잡으면 이깁니다`, 4500, true); else toast(`${e.n}라운드, 우두머리 ${D.foes[e.boss].name}!`, 2200); shake = 6; } savedAt = -9; }
       else if (e.e === 'skill') {
         const h = D.heroes[e.u], q9 = HERO.indexOf(e.u), pic = q9 < 9 ? 12 + q9 : 15 + q9, row = q9, at = C.center(e.cell), aim = e.to[0] || [540, 555]; act[e.cell] = { t: clock, big: 1, flip: aim[0] < at[0], x: aim[0] < at[0] ? -1 : 1, y: 0 }; const top = h.grade === 4; if (fx.every(q => q.k !== 'name' || q.text !== h.skill)) fx.push({ k: 'name', cell: e.cell, text: h.skill, g: h.grade, t: 0, d: .9 }); if (top) { shake = Math.max(shake, 7); if (!calm) flash = Math.max(flash, .5); }
         const each = (max, gap, w, step = .05) => spots(e.to, max, gap).forEach(([a, b], i) => fx.push({ k: 'skill', n: pic, row, a, b: b - 10, w, flip: b > 1400 || a < 300, t: -step * i, d: .6 }));
@@ -327,7 +329,7 @@
           if (e.u === 'ymc') for (const [a, b] of e.to) { fx.push({ k: 'bolt', n: pic, x: at[0], y: at[1] - 60, a, b: b - 30, w: 340, t: 0, d: .2 }); fx.push({ k: 'hit', n: 22, a, b: b - 30, w: 300, t: -.18, d: .5 }); }
           land(e.to, .16, at, true, -1, 0);
         }
-      } else if (e.e === 'over' || e.e === 'win') { ending = performance.now() + 1000; shake = 10; save(); }
+      } else if (e.e === 'over' || e.e === 'win') { delete $('bottom').dataset.m; $('up').setAttribute('aria-pressed', false); $('bottom').inert = true; sel = -1; ending = performance.now() + 1000; shake = 10; save(); }
     }
     S.ev.length = 0; if (blow.size > 300) blow.clear(); if (face.size > 300) face.clear();
   }
